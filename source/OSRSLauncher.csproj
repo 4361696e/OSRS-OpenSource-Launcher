@@ -16,4 +16,12 @@
       <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
     </PackageReference>
   </ItemGroup>
+
+  <!-- SkiaSharp/HarfBuzz ship native debug symbols (~100 MB) that end up next to the exe; a release doesn't need them. -->
+  <Target Name="RemovePublishedPdbs" AfterTargets="Publish" Condition="'$(Configuration)' == 'Release'">
+    <ItemGroup>
+      <_PublishedPdb Include="$(PublishDir)*.pdb" />
+    </ItemGroup>
+    <Delete Files="@(_PublishedPdb)" />
+  </Target>
 </Project>

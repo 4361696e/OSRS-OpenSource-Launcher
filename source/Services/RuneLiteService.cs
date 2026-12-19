@@ -75,7 +75,7 @@ public static class RuneLiteService
             if (args[i]?.GetValue<string>() == WriteCredentialsArg)
                 args.RemoveAt(i);
         if (enabled)
-            args.Add(WriteCredentialsArg);
+            args.Add((JsonNode)JsonValue.Create(WriteCredentialsArg)); // non-generic Add keeps this trim-safe
 
         File.WriteAllText(LauncherSettingsFile, root!.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
     }
