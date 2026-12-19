@@ -1,0 +1,83 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="using:OSRSLauncher.Views"
+             x:Class="OSRSLauncher.Views.LockView">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <Panel Margin="28,24">
+
+            <!-- ============ First run: create the launcher password ============ -->
+            <StackPanel x:Name="SetupPanel" Spacing="18" MaxWidth="960" HorizontalAlignment="Center">
+                <v:ShieldIcon Width="150" Height="150" HorizontalAlignment="Center" />
+
+                <StackPanel Spacing="6">
+                    <TextBlock Classes="title" Text="Create a Launcher Password" HorizontalAlignment="Center" />
+                    <TextBlock Classes="subtitle" MaxWidth="620"
+                               Text="Three quick steps and your accounts are ready to launch side by side." />
+                </StackPanel>
+
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="16">
+                    <Border Classes="parchment">
+                        <StackPanel>
+                            <Border Classes="stepBadge"><TextBlock Text="1" /></Border>
+                            <TextBlock Classes="stepTitle" Text="Create a Launcher Password" />
+                            <TextBlock Classes="stepBody"
+                                       Text="Your accounts' login sessions are locked in an encrypted vault on this PC that only this password opens. It can't protect you from malware already on your PC, or from someone using the launcher while it's unlocked." />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Classes="parchment">
+                        <StackPanel>
+                            <Border Classes="stepBadge"><TextBlock Text="2" /></Border>
+                            <TextBlock Classes="stepTitle" Text="Save Your Launcher Password" />
+                            <TextBlock Classes="stepBody"
+                                       Text="Store it in a password manager such as Bitwarden, 1Password or KeePass. It can't be recovered or reset. If it's lost, the vault has to be wiped and every account imported again." />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="2" Classes="parchment">
+                        <StackPanel>
+                            <Border Classes="stepBadge"><TextBlock Text="3" /></Border>
+                            <TextBlock Classes="stepTitle" Text="Import Accounts" />
+                            <TextBlock Classes="stepBody"
+                                       Text="Turn on Import Mode, then press Play in the Jagex Launcher once per account. RuneLite hands over that account's login session, which goes straight into the vault. Your Jagex password is never seen or stored." />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Border Classes="card" Width="420" Padding="22,18" HorizontalAlignment="Center">
+                    <StackPanel Spacing="10">
+                        <TextBox x:Name="NewPasswordBox" PasswordChar="●" PlaceholderText="Launcher password (8+ characters)"
+                                 KeyDown="OnKeyDown" />
+                        <TextBox x:Name="ConfirmBox" PasswordChar="●" PlaceholderText="Confirm password" KeyDown="OnKeyDown" />
+                        <TextBlock x:Name="SetupErrorText" Classes="error" IsVisible="False" />
+                        <Button x:Name="CreateButton" Classes="accent" Content="Create vault"
+                                HorizontalAlignment="Stretch" Click="OnCreateClick" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- ============ Every launch after that: log in ============ -->
+            <StackPanel x:Name="LoginPanel" Spacing="18" Width="420" VerticalAlignment="Center"
+                        HorizontalAlignment="Center" IsVisible="False">
+                <v:ShieldIcon Width="130" Height="130" HorizontalAlignment="Center" />
+
+                <StackPanel Spacing="6">
+                    <TextBlock Classes="title" Text="Launcher Locked" HorizontalAlignment="Center" />
+                    <TextBlock x:Name="LoginSubtitle" Classes="subtitle" Text="Enter your launcher password to open the vault." />
+                </StackPanel>
+
+                <Border Classes="card" Padding="22,18">
+                    <StackPanel Spacing="10">
+                        <TextBox x:Name="PasswordBox" PasswordChar="●" PlaceholderText="Launcher password" KeyDown="OnKeyDown" />
+                        <TextBlock x:Name="LoginErrorText" Classes="error" IsVisible="False" />
+                        <Button x:Name="UnlockButton" Classes="accent" Content="Log in"
+                                HorizontalAlignment="Stretch" Click="OnUnlockClick" />
+                    </StackPanel>
+                </Border>
+
+                <Button x:Name="ResetButton" Classes="link" Content="Forgot password? Reset vault"
+                        HorizontalAlignment="Center" FontSize="12" Click="OnResetClick" />
+            </StackPanel>
+        </Panel>
+    </ScrollViewer>
+</UserControl>

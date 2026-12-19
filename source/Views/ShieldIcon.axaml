@@ -1,0 +1,34 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="OSRSLauncher.Views.ShieldIcon">
+    <!-- Lucide "shield-lock" (ISC licence), drawn gold with a hard black shadow. Size it with Width/Height. -->
+    <Viewbox Stretch="Uniform">
+        <Canvas Width="26" Height="26">
+            <!-- Shadow -->
+            <Canvas Canvas.Left="1.4" Canvas.Top="1.4">
+                <Path Data="{StaticResource ShieldLockShield}" Stroke="Black" StrokeThickness="2"
+                      StrokeLineCap="Round" StrokeJoin="Round" />
+                <Path Data="{StaticResource ShieldLockShackle}" Stroke="Black" StrokeThickness="2"
+                      StrokeLineCap="Round" StrokeJoin="Round" />
+                <Rectangle Canvas.Left="13" Canvas.Top="17" Width="8" Height="5" RadiusX="1" RadiusY="1"
+                           Stroke="Black" StrokeThickness="2" />
+            </Canvas>
+            <!-- Icon -->
+            <Canvas>
+                <Path Data="{StaticResource ShieldLockShield}" StrokeThickness="2"
+                      StrokeLineCap="Round" StrokeJoin="Round">
+                    <Path.Stroke>
+                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                            <GradientStop Offset="0" Color="#FFE27A" />
+                            <GradientStop Offset="1" Color="#E08A12" />
+                        </LinearGradientBrush>
+                    </Path.Stroke>
+                </Path>
+                <Path Data="{StaticResource ShieldLockShackle}" Stroke="#FFD24A" StrokeThickness="2"
+                      StrokeLineCap="Round" StrokeJoin="Round" />
+                <Rectangle Canvas.Left="13" Canvas.Top="17" Width="8" Height="5" RadiusX="1" RadiusY="1"
+                           Stroke="#F0A830" StrokeThickness="2" Fill="#6B2A17" />
+            </Canvas>
+        </Canvas>
+    </Viewbox>
+</UserControl>

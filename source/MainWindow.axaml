@@ -1,0 +1,184 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:m="using:OSRSLauncher.Models"
+        xmlns:v="using:OSRSLauncher.Views"
+        mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="720"
+        x:Class="OSRSLauncher.MainWindow"
+        Title="OSRS Account Launcher"
+        Width="1000" Height="720" MinWidth="900" MinHeight="600"
+        WindowStartupLocation="CenterScreen">
+
+    <Panel>
+        <v:LockView x:Name="LockScreen" />
+
+        <Panel x:Name="MainView" IsVisible="False">
+            <DockPanel Margin="22,18">
+
+                <!-- Header -->
+                <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Margin="0,0,0,16">
+                    <v:ShieldIcon Width="44" Height="44" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Classes="title" FontSize="24" Text="Your Accounts" />
+                        <TextBlock x:Name="SubtitleText" Classes="hint" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+
+                        <!-- Import Mode toggle: dimmed when off, lit when on. Tooltip is set in code per state. -->
+                        <Button x:Name="ImportModeToggle" Classes="icon eye" Click="OnImportModeGuideClick"
+                                ToolTip.ShowDelay="150">
+                            <v:LucideIcon Data="{StaticResource IconEye}" Width="22" Height="22"
+                                          Stroke="{Binding $parent[Button].Foreground}" />
+                        </Button>
+
+                        <Button x:Name="LaunchAllButton" Content="Launch all" Classes="accent" Click="OnLaunchAllClick" />
+                        <Button Classes="icon" Click="OnOpenSettingsClick" ToolTip.Tip="Settings">
+                            <v:LucideIcon Data="{StaticResource IconSettings}" Width="20" Height="20"
+                                          Stroke="{Binding $parent[Button].Foreground}" />
+                        </Button>
+                        <Button Content="Lock" Click="OnLockClick" ToolTip.Tip="Lock the launcher and wipe decrypted data from memory" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Search (only when there are accounts) -->
+                <TextBox x:Name="SearchBox" DockPanel.Dock="Top" Margin="0,0,0,12" PlaceholderText="Search accounts"
+                         TextChanged="OnSearchChanged" KeyDown="OnSearchKeyDown">
+                    <TextBox.InnerLeftContent>
+                        <v:LucideIcon Data="{StaticResource IconSearch}" Width="16" Height="16" Margin="10,0,2,0" Opacity="0.7" />
+                    </TextBox.InnerLeftContent>
+                </TextBox>
+
+                <!-- Status line -->
+                <TextBlock x:Name="StatusText" DockPanel.Dock="Bottom" Classes="hint" Margin="2,10,0,0" />
+
+                <Panel>
+                    <!-- Account list (only when there are accounts) -->
+                    <ScrollViewer x:Name="AccountsScroll">
+                        <ItemsControl x:Name="AccountsList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="m:Account">
+                                    <Border Classes="card" Classes.dragging="{Binding IsDragging}" Margin="0,0,0,8" Padding="10,12,16,12">
+                                        <Grid ColumnDefinitions="Auto,*,170,Auto" ColumnSpacing="10">
+                                            <Border Classes="grip" Tag="{Binding}" PointerPressed="OnGripPressed"
+                                                    ToolTip.Tip="Drag to reorder" VerticalAlignment="Center">
+                                                <v:LucideIcon Data="{StaticResource IconGrip}" Width="20" Height="20" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                                <TextBlock Text="{Binding DisplayName}" FontWeight="Bold" FontSize="16"
+                                                           Foreground="{StaticResource YellowBrush}" />
+                                                <TextBlock Text="{Binding LastLaunchedText}" Classes="hint" />
+                                            </StackPanel>
+                                            <TextBox Grid.Column="2" Text="{Binding Profile}" PlaceholderText="RuneLite profile"
+                                                     VerticalAlignment="Center" LostFocus="OnRowEdited"
+                                                     ToolTip.Tip="Optional. Launches RuneLite with --profile=NAME" />
+                                            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                <Button Content="Launch" Classes="accent" Tag="{Binding}" Click="OnLaunchClick" />
+                                                <Button Content="Remove" Tag="{Binding}" Click="OnRemoveClick" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <TextBlock x:Name="NoMatchesText" Classes="subtitle" IsVisible="False" Margin="0,40,0,0"
+                               VerticalAlignment="Top" HorizontalAlignment="Center" />
+
+                    <!-- No accounts yet: a single page explaining how to import one -->
+                    <ScrollViewer x:Name="EmptyState" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Spacing="18" MaxWidth="920" VerticalAlignment="Center">
+                            <StackPanel Spacing="6">
+                                <TextBlock Classes="title" Text="Import Your First Account" HorizontalAlignment="Center" />
+                                <TextBlock Classes="subtitle" MaxWidth="640"
+                                           Text="The launcher borrows each account's login session from RuneLite once, then can start that account any time without the Jagex Launcher." />
+                            </StackPanel>
+
+                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="16">
+                                <Border Classes="parchment">
+                                    <StackPanel>
+                                        <Border Classes="stepBadge"><TextBlock Text="1" /></Border>
+                                        <TextBlock Classes="stepTitle" Text="Turn On Import Mode" />
+                                        <TextBlock Classes="stepBody"
+                                                   Text="This tells RuneLite to hand its login session to this launcher the next time it starts." />
+                                        <Button x:Name="ImportModeGuideButton" Classes="accent" Margin="0,12,0,0"
+                                                HorizontalAlignment="Stretch" Click="OnImportModeGuideClick" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Grid.Column="1" Classes="parchment">
+                                    <StackPanel>
+                                        <Border Classes="stepBadge"><TextBlock Text="2" /></Border>
+                                        <TextBlock Classes="stepTitle" Text="Press Play in the Jagex Launcher" />
+                                        <TextBlock Classes="stepBody"
+                                                   Text="Log in to the account you want to add, choose RuneLite as the game client, and press Play. You can close the client once it opens." />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Grid.Column="2" Classes="parchment">
+                                    <StackPanel>
+                                        <Border Classes="stepBadge"><TextBlock Text="3" /></Border>
+                                        <TextBlock Classes="stepTitle" Text="It Appears Here" />
+                                        <TextBlock Classes="stepBody"
+                                                   Text="The account is saved into the vault automatically. Log in to your next account in the Jagex Launcher and repeat, then turn Import Mode off." />
+                                        <TextBlock x:Name="WaitingText" Classes="stepBody" FontWeight="Bold" Margin="0,12,0,0"
+                                                   Text="Watching for RuneLite…" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Panel>
+            </DockPanel>
+
+            <!-- Settings pop-up: dimmed backdrop + centred panel. Click outside, ✕ or Esc to close. -->
+            <Border x:Name="SettingsOverlay" Background="#B8000000" IsVisible="False" PointerPressed="OnOverlayPressed">
+                <Border Classes="card" Width="580" Padding="24,18,24,22" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <StackPanel Spacing="16">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                            <v:LucideIcon Data="{StaticResource IconSettings}" Width="24" Height="24"
+                                          Stroke="{StaticResource OrangeBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Classes="title" FontSize="22" Text="Settings" VerticalAlignment="Center" />
+                            <Button Grid.Column="2" Classes="icon" Width="32" Height="32" Click="OnCloseSettingsClick" ToolTip.Tip="Close">
+                                <v:LucideIcon Data="{StaticResource IconX}" Width="16" Height="16"
+                                              Stroke="{Binding $parent[Button].Foreground}" />
+                            </Button>
+                        </Grid>
+
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="RuneLite.exe" FontWeight="SemiBold" />
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                <TextBox x:Name="RuneLitePathBox" LostFocus="OnRuneLitePathChanged" />
+                                <Button Grid.Column="1" Content="Browse…" Click="OnBrowseClick" />
+                            </Grid>
+                        </StackPanel>
+
+                        <StackPanel Spacing="2">
+                            <CheckBox x:Name="ImportModeCheck" Content="Import Mode" FontWeight="SemiBold"
+                                      IsCheckedChanged="OnImportModeChanged" />
+                            <TextBlock Classes="hint" Margin="28,0,0,0"
+                                       Text="Temporarily makes RuneLite write account credentials to disk. This is risky, which is why it's a toggle: only turn it on while importing accounts, and turn it off afterwards. Each credentials file is deleted the moment its account has been imported." />
+                        </StackPanel>
+
+                        <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10">
+                            <TextBlock Text="Auto-Lock After:" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <ComboBox Grid.Column="1" x:Name="AutoLockCombo" Width="140" SelectionChanged="OnAutoLockChanged" />
+                            <Button Grid.Column="2" x:Name="ChangePasswordToggle" Content="Change Vault Password…"
+                                    HorizontalAlignment="Right" Click="OnChangePasswordToggle" />
+                        </Grid>
+
+                        <StackPanel x:Name="ChangePasswordPanel" IsVisible="False" Spacing="6">
+                            <TextBox x:Name="CurrentPwBox" PasswordChar="●" PlaceholderText="Current password" />
+                            <TextBox x:Name="NewPwBox" PasswordChar="●" PlaceholderText="New password (8+ characters)" />
+                            <TextBox x:Name="ConfirmPwBox" PasswordChar="●" PlaceholderText="Confirm new password" />
+                            <TextBlock x:Name="ChangePasswordError" Classes="error" IsVisible="False" />
+                            <Button x:Name="ChangePasswordSave" Content="Save new password" Classes="accent"
+                                    HorizontalAlignment="Right" Click="OnChangePasswordSave" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Border>
+        </Panel>
+    </Panel>
+</Window>
